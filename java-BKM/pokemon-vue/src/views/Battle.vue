@@ -64,16 +64,47 @@
 
           <div class="arena">
             <div class="side">
-              <span class="side-name">{{ curMine.name }} <small>Lv.{{ curMine.level }} · 我方</small></span>
+              <span class="side-name">{{ curMine.name }} <small v-if="curMine.mega" class="mega-tag">MEGA</small> <small>Lv.{{ curMine.level }} · 我方</small></span>
               <div class="hp-bar"><i :style="{ width: hpPct(curMine) + '%', background: hpColor(curMine) }"></i></div>
               <span class="hp-text">{{ curMine.hp }} / {{ curMine.maxHp }}</span>
-              <PokeImg :src="curMine.image" :alt="curMine.name" :img-class="'side-img' + (hitMine ? ' hit-anim hit-flash' : '')" />
+              <div class="sprite-wrap">
+                <PokeImg :src="curMine.image" :alt="curMine.name" :img-class="'side-img' + (hitMine ? ' hit-anim hit-flash' : '') + (curMine.mega ? ' mega-aura' : '')" />
+                <div v-if="fxMine.show" :key="fxMine.key" class="fx-layer" :class="fxMine.anim" :style="{ '--fx-color': fxMine.color, '--fx-glow': fxMine.glow }">
+                  <span v-for="(p, i) in fxMine.particlesList" :key="i" class="fx-particle"
+                    :style="{ '--px': p.x + 'px', '--py': p.y + 'px', '--pd': p.d + 's', '--ps': p.s, '--pr': p.r + 'deg' }">{{ fxMine.emoji }}</span>
+                  <span class="fx-burst"></span>
+                  <span class="fx-label">{{ fxMine.name }}</span>
+                </div>
+              </div>
             </div>
             <div class="side" style="align-items: flex-end">
-              <span class="side-name">{{ curFoe.name }} <small>Lv.{{ curFoe.level }} · 对手</small></span>
+              <span class="side-name">{{ curFoe.name }} <small v-if="curFoe.mega" class="mega-tag">MEGA</small> <small>Lv.{{ curFoe.level }} · 对手</small></span>
               <div class="hp-bar"><i :style="{ width: hpPct(curFoe) + '%', background: hpColor(curFoe) }"></i></div>
               <span class="hp-text">{{ curFoe.hp }} / {{ curFoe.maxHp }}</span>
-              <PokeImg :src="curFoe.image" :alt="curFoe.name" :img-class="'side-img flip' + (hitFoe ? ' hit-anim hit-flash' : '')" />
+              <div class="sprite-wrap">
+                <PokeImg :src="curFoe.image" :alt="curFoe.name" :img-class="'side-img flip' + (hitFoe ? ' hit-anim hit-flash' : '') + (curFoe.mega ? ' mega-aura' : '')" />
+                <div v-if="fxFoe.show" :key="fxFoe.key" class="fx-layer" :class="fxFoe.anim" :style="{ '--fx-color': fxFoe.color, '--fx-glow': fxFoe.glow }">
+                  <span v-for="(p, i) in fxFoe.particlesList" :key="i" class="fx-particle"
+                    :style="{ '--px': p.x + 'px', '--py': p.y + 'px', '--pd': p.d + 's', '--ps': p.s, '--pr': p.r + 'deg' }">{{ fxFoe.emoji }}</span>
+                  <span class="fx-burst"></span>
+                  <span class="fx-label">{{ fxFoe.name }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mega 进化动画覆盖层 -->
+          <div v-if="megaEvolving" class="mega-evo-overlay">
+            <div class="mega-evo-rays"></div>
+            <div class="mega-evo-core">
+              <PokeImg :src="curMine.image" :alt="curMine.name" img-class="mega-evo-mon" />
+              <div class="mega-evo-ring r1"></div>
+              <div class="mega-evo-ring r2"></div>
+              <div class="mega-evo-ring r3"></div>
+            </div>
+            <div class="mega-evo-text">
+              <b>M E G A&nbsp; E V O L U T I O N</b>
+              <span>{{ curMine.name }} 正在超级进化…</span>
             </div>
           </div>
 
@@ -106,6 +137,15 @@
             </div>
             <div v-else class="move-box">
               <p class="turn-tip">请选择行动</p>
+              <!-- Mega 进化按钮：亲密度满 + 持有进化石时出现 -->
+              <button v-if="megaReady" class="mega-btn" @click="doMegaEvolution">
+                <span class="mega-spark">✨</span> 超级进化（MEGA）
+                <small>亲密度满 · 消耗「{{ megaCfg.stone }}」→ {{ megaCfg.megaName }}</small>
+              </button>
+              <div v-else-if="curMine && curMine.uid && canMega(curMine) && !curMine.mega" class="mega-hint">
+                🔒 超级进化：亲密度 {{ curMine.friendship || 0 }}/{{ FRIENDSHIP_MAX }}
+                <span v-if="(game.bagItems[canMega(curMine).stone] || 0) < 1"> · 缺少「{{ canMega(curMine).stone }}」</span>
+              </div>
               <div class="move-grid">
                 <button v-for="(m, i) in curMine.moves" :key="i" class="move-btn" :disabled="turnBusy" @click="useMove(m)">
                   <span class="mv-name">{{ m.name }}</span>
@@ -185,10 +225,11 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import NavBar from '../components/NavBar.vue'
 import PokeImg from '../components/PokeImg.vue'
 import { pokemonList } from '../api'
-import { game, logBattle } from '../data/gameStore'
+import { game, logBattle, megaEvolve, isFriendshipFull, FRIENDSHIP_MAX } from '../data/gameStore'
 import { ALL_DEX } from '../data/dex'
 import { createBattleUnit, calcDamage, hitCheck, aiChooseMove, multText } from '../data/battleEngine'
 import { movesForFighter } from '../data/gameData'
+import { fxForMove, canMega } from '../data/megaData'
 import { toastWarn, toastOk } from '../utils/toast'
 import { useTurnFlow } from '../utils/turnFlow'
 import { heartbeat, fetchChallenges, sendChallenge, respondChallenge, challengeStatus, currentUser } from '../api/game'
@@ -213,26 +254,94 @@ const switching = ref(false)
 // 全站统一回合锁：我方出招后，必须等敌方出招完成才解锁
 const { turnBusy, runTurn, clearTurn } = useTurnFlow()
 
-// 命中特效
+// 命中 / 技能特效
 const hitFoe = ref(false)
 const hitMine = ref(false)
+// 按技能播放的特效：{ anim, emoji, particles, color, glow, name, show }
+const fxFoe = ref({ show: false })
+const fxMine = ref({ show: false })
 let hitT1 = null
 let hitT2 = null
-function triggerHit(side) {
+let fxT1 = null
+let fxT2 = null
+/** 生成 n 个粒子（带随机位移/延时，供 CSS 动画用） */
+function makeParticles(cfg) {
+  const n = cfg.particles || 7
+  return Array.from({ length: n }, (_, i) => ({
+    x: (Math.random() * 120 - 60).toFixed(0),
+    y: (Math.random() * 120 - 60).toFixed(0),
+    d: (Math.random() * 0.25).toFixed(2),
+    s: (0.7 + Math.random() * 0.8).toFixed(2),
+    r: (Math.random() * 360).toFixed(0)
+  }))
+}
+function triggerHit(side, move) {
+  const cfg = fxForMove(move || { type: '一般' })
+  const fx = { ...cfg, show: true, particlesList: makeParticles(cfg), key: Date.now() }
   if (side === 'foe') {
     hitFoe.value = true
-    clearTimeout(hitT1)
+    fxFoe.value = fx
+    clearTimeout(hitT1); clearTimeout(fxT1)
     hitT1 = setTimeout(() => { hitFoe.value = false }, 420)
+    fxT1 = setTimeout(() => { fxFoe.value = { show: false } }, 900)
   } else {
     hitMine.value = true
-    clearTimeout(hitT2)
+    fxMine.value = fx
+    clearTimeout(hitT2); clearTimeout(fxT2)
     hitT2 = setTimeout(() => { hitMine.value = false }, 420)
+    fxT2 = setTimeout(() => { fxMine.value = { show: false } }, 900)
   }
 }
 
 const curMine = computed(() => myTeam.value[myIdx.value] || { name: '—', hp: 0, maxHp: 1, level: 1, moves: [], image: '' })
 const curFoe = computed(() => foeTeam.value[foeIdx.value] || { name: '—', hp: 0, maxHp: 1, level: 1, moves: [], image: '' })
 const aliveMine = computed(() => myTeam.value.filter(u => u.hp > 0 && u !== curMine.value).length)
+
+// ============ Mega 超级进化（对战中）============
+const megaEvolving = ref(false)
+const megaBusy = ref(false)
+// 当前我方是否具备 Mega 进化条件：亲密度满 + 可 Mega + 持有石头 + 尚未进化
+const megaReady = computed(() => {
+  const u = curMine.value
+  if (!u || !u.uid || u.mega || over.value || turnBusy.value || megaBusy.value) return false
+  const cfg = canMega(u)
+  if (!cfg) return false
+  if (!isFriendshipFull(u)) return false
+  return (game.bagItems[cfg.stone] || 0) >= 1
+})
+const megaCfg = computed(() => canMega(curMine.value))
+
+function doMegaEvolution() {
+  if (!megaReady.value) return
+  const u = curMine.value
+  const bagFighter = game.bag.find(f => f.uid === u.uid)
+  if (!bagFighter) return
+  megaBusy.value = true
+  megaEvolving.value = true
+  logs.value.push(`🔮 ${u.name} 与训练家的羁绊共鸣，超级进化开始！`)
+  // 播放进化特效（约 1.8s）后完成属性强化
+  setTimeout(() => {
+    const res = megaEvolve(u.uid)
+    if (res.ok) {
+      // 同步战斗单位：从强化后的背包实体取值
+      u.name = bagFighter.name
+      u.baseName = bagFighter.baseName || u.baseName
+      u.maxHp = bagFighter.maxHp
+      u.hp = bagFighter.hp
+      u.atk = bagFighter.atk
+      u.def = bagFighter.def
+      u.power = bagFighter.power
+      u.mega = true
+      logs.value.push(`✨ ${res.from} 超级进化为 ${res.to}！特性「${res.cfg.ability}」觉醒，全能力大幅提升！`)
+      toastOk(`超级进化！${res.to} 登场`)
+    } else {
+      logs.value.push(`⚠️ 超级进化失败：${res.msg}`)
+      toastWarn(res.msg)
+    }
+    megaEvolving.value = false
+    setTimeout(() => { megaBusy.value = false }, 300)
+  }, 1800)
+}
 
 function hpPct(u) { return Math.max(0, (u.hp / u.maxHp) * 100) }
 function hpColor(u) {
@@ -253,6 +362,12 @@ function toUnit(f) {
   u.maxHp = f.maxHp
   u.hp = f.maxHp
   u.moves = movesForFighter(f, src)
+  // 关联背包实体：用于战斗中的亲密度 / Mega 进化判定
+  u.uid = f.uid
+  u.friendship = f.friendship || 0
+  u.mega = !!f.mega
+  u.name = f.name
+  u.baseName = f.baseName || f.name
   return u
 }
 
@@ -264,7 +379,14 @@ function confirmTeam() {
   stage.value = 'searching'
   opponentName.value = TRAINERS[Math.floor(Math.random() * TRAINERS.length)]
   setTimeout(() => {
-    const pool = [...all.value].sort(() => Math.random() - 0.5).slice(0, MAX_TEAM)
+    // 兜底：后端图鉴为空时改用本地 ALL_DEX，避免空队伍导致 NaN 伤害
+    const source = all.value.length ? all.value : (Array.isArray(ALL_DEX) ? ALL_DEX : [])
+    const pool = [...source].sort(() => Math.random() - 0.5).slice(0, MAX_TEAM)
+    if (!pool.length) {
+      toastWarn('图鉴数据暂不可用，无法匹配对手，请稍后再试')
+      stage.value = 'pick'
+      return
+    }
     const avg = Math.round(myTeam.value.reduce((s, u) => s + u.level, 0) / myTeam.value.length)
     foeTeam.value = pool.map(p => createBattleUnit(p, Math.max(15, avg + 3)))
     myIdx.value = 0
@@ -272,7 +394,7 @@ function confirmTeam() {
     round.value = 1
     over.value = false
     switching.value = false
-    logs.value = [`🌐 已匹配到训练家「${opponentName.value}」！双方派出 6 只宝可梦，对战开始。`]
+    logs.value = [`🌐 已匹配到训练家「${opponentName.value}」！双方派出 ${foeTeam.value.length} 只宝可梦，对战开始。`]
     stage.value = 'battle'
   }, 1500)
 }
@@ -283,15 +405,20 @@ function doAttack(a, d, move, tag) {
   if (!move) return
   if (!hitCheck(move)) { logs.value.push(`💨 ${tag} 的「${move.name}」没有命中！`); return }
   if (!move.power) {
+    const cfg = fxForMove(move)
+    triggerHit(d === curFoe.value ? 'foe' : 'mine', move)
     const heal = Math.round(a.maxHp * 0.3)
     a.hp = Math.min(a.maxHp, a.hp + heal)
-    logs.value.push(`✨ ${tag} 使用「${move.name}」，回复 ${heal} 点 HP`)
+    logs.value.push(`✨ ${tag} 使用「${move.name}」[${cfg.name}]，回复 ${heal} 点 HP`)
     return
   }
   const { dmg, mult, crit } = calcDamage(a, d, move)
   d.hp = Math.max(0, d.hp - dmg)
-  triggerHit(d === curFoe.value ? 'foe' : 'mine')
-  logs.value.push(`⚔ ${tag} 使用「${move.name}」，造成 ${dmg} 伤害（${multText(mult)}${crit ? ' 会心！' : ''}）`)
+  const side = d === curFoe.value ? 'foe' : 'mine'
+  const cfg = fxForMove(move)
+  triggerHit(side, move)
+  const fxDesc = cfg.desc ? `（${cfg.desc}）` : ''
+  logs.value.push(`${cfg.emoji} ${tag} 释放「${move.name}」· ${cfg.name}${fxDesc}，造成 ${dmg} 伤害（${multText(mult)}${crit ? ' 会心！' : ''}）`)
 }
 
 /** 处理倒下：自动换下一只；全灭则结束。返回 true 表示整场结束 */
@@ -589,6 +716,79 @@ onUnmounted(() => {
 .battle-result.win { background: #eafaf0; border: 2px solid #a8e6bd; }
 .battle-result.lose { background: #fdf0f0; border: 2px solid #f5c6c6; }
 .battle-result h3 { font-size: 20px; margin-bottom: 6px; }
+/* ===== 招式特效（按技能属性播放） ===== */
+.sprite-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.side:last-child .sprite-wrap .flip { transform: scaleX(-1); }
+.mega-aura { filter: drop-shadow(0 0 12px #ffd22e) drop-shadow(0 0 22px #ff7ad9); animation: megaPulse 1.6s ease-in-out infinite; }
+@keyframes megaPulse { 0%,100%{ filter: drop-shadow(0 0 10px #ffd22e) } 50%{ filter: drop-shadow(0 0 20px #ff7ad9) drop-shadow(0 0 30px #ffd22e) } }
+.mega-tag { background: linear-gradient(90deg,#ff7ad9,#ffd22e); color:#fff; font-weight:900; padding:1px 7px; border-radius:8px; margin-right:4px; letter-spacing:1px; }
+
+.fx-layer { position:absolute; inset:-14px; pointer-events:none; z-index:5; display:flex; align-items:center; justify-content:center; }
+.fx-particle { position:absolute; font-size:22px; opacity:0; transform:translate(0,0) scale(.4) rotate(0); animation: fxParticle .85s ease-out var(--pd) forwards; }
+@keyframes fxParticle {
+  0% { opacity:0; transform:translate(0,0) scale(.4) rotate(0) }
+  25% { opacity:1 }
+  100% { opacity:0; transform:translate(var(--px),var(--py)) scale(var(--ps)) rotate(var(--pr)) }
+}
+.fx-burst { position:absolute; width:10px; height:10px; border-radius:50%; background:var(--fx-color); box-shadow:0 0 26px 16px var(--fx-glow); opacity:0; animation:fxBurst .55s ease-out forwards; }
+@keyframes fxBurst { 0%{opacity:0;transform:scale(.3)} 40%{opacity:.95;transform:scale(2.4)} 100%{opacity:0;transform:scale(3.6)} }
+.fx-label { position:absolute; bottom:-6px; font-size:11px; font-weight:900; color:var(--fx-color); text-shadow:0 1px 3px #fff,0 0 8px var(--fx-glow); letter-spacing:1px; animation:fxLabel .9s ease-out forwards; }
+@keyframes fxLabel { 0%{opacity:0;transform:translateY(8px)} 30%,70%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-8px)} }
+
+/* 各属性专属动画 */
+.fx-fire .fx-burst { background:linear-gradient(135deg,#ff512f,#ffd22e); }
+.fx-fire .fx-particle { animation-name:fxFireRise; }
+@keyframes fxFireRise { 0%{opacity:0;transform:translate(0,10px) scale(.5)} 30%{opacity:1} 100%{opacity:0;transform:translate(var(--px),calc(var(--py) - 30px)) scale(var(--ps)) rotate(var(--pr))} }
+.fx-water .fx-burst { background:radial-gradient(circle,#7ed0ff,#2a7fd4); }
+.fx-water .fx-particle { animation-name:fxWave; }
+@keyframes fxWave { 0%{opacity:0;transform:translate(0,0) scale(.5)} 30%{opacity:1} 100%{opacity:0;transform:translate(var(--px),var(--py)) scale(calc(var(--ps)*1.4)) rotate(var(--pr))} }
+.fx-electric .fx-burst { background:#ffd22e; box-shadow:0 0 30px 20px rgba(255,215,50,.95); }
+.fx-electric .fx-particle { animation-name:fxBolt; }
+@keyframes fxBolt { 0%{opacity:0;transform:translate(0,-40px) scale(.6)} 20%{opacity:1} 100%{opacity:0;transform:translate(var(--px),var(--py)) scale(var(--ps)) rotate(var(--pr))} }
+.fx-leaf .fx-particle, .fx-swarm .fx-particle { animation-name:fxLeafSpin; }
+@keyframes fxLeafSpin { 0%{opacity:0;transform:translate(0,-20px) rotate(0) scale(.5)} 30%{opacity:1} 100%{opacity:0;transform:translate(var(--px),var(--py)) rotate(540deg) scale(var(--ps))} }
+.fx-ice .fx-burst { background:linear-gradient(135deg,#dffaff,#7ee0f5); }
+.fx-ice .fx-particle { animation-name:fxIceFall; }
+@keyframes fxIceFall { 0%{opacity:0;transform:translate(var(--px),-50px) rotate(0)} 30%{opacity:1} 100%{opacity:0;transform:translate(var(--px),var(--py)) rotate(180deg)} }
+.fx-quake .fx-layer { animation:fxShake .5s ease; }
+@keyframes fxShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.fx-shadow .fx-burst { background:radial-gradient(circle,#3a2a55,transparent); }
+.fx-dragon .fx-burst { background:radial-gradient(circle,#7b5cff,#ff7ad9); }
+.fx-light .fx-burst { background:radial-gradient(circle,#fff,#ffd22e); box-shadow:0 0 40px 26px rgba(255,255,255,.95); }
+.fx-meteor .fx-particle { animation-name:fxMeteor; font-size:26px; }
+@keyframes fxMeteor { 0%{opacity:0;transform:translate(var(--px),-70px) scale(.6)} 25%{opacity:1} 100%{opacity:0;transform:translate(0,0) scale(var(--ps)) rotate(var(--pr))} }
+.fx-psychic .fx-layer, .fx-fairy .fx-layer { animation:fxGlow .8s ease; }
+@keyframes fxGlow { 0%,100%{filter:none} 50%{filter:drop-shadow(0 0 14px var(--fx-color))} }
+
+/* ===== Mega 超级进化按钮 & 动画 ===== */
+.mega-btn { width:100%; margin-bottom:12px; padding:11px 14px; border:2px solid #ff7ad9; border-radius:12px;
+  background:linear-gradient(100deg,#fff0fb,#fff8e1); color:#b32b8a; font-weight:900; font-size:15px; cursor:pointer;
+  box-shadow:0 0 0 3px rgba(255,122,217,.15); animation:megaBtnGlow 1.6s ease-in-out infinite; transition:transform .15s; }
+.mega-btn:hover { transform:translateY(-2px); }
+.mega-btn small { display:block; font-size:11px; font-weight:600; color:#a06a95; margin-top:2px; }
+.mega-spark { animation:megaSpin 1.6s linear infinite; display:inline-block; }
+@keyframes megaBtnGlow { 0%,100%{box-shadow:0 0 0 3px rgba(255,122,217,.15)} 50%{box-shadow:0 0 16px 5px rgba(255,122,217,.45)} }
+@keyframes megaSpin { to{ transform:rotate(360deg) } }
+.mega-hint { font-size:11.5px; color:var(--ink-light); margin-bottom:10px; padding:6px 10px; background:#f7f5fb; border-radius:8px; }
+
+.mega-evo-overlay { position:relative; margin:16px 0; height:240px; border-radius:16px; overflow:hidden;
+  background:radial-gradient(circle at 50% 55%,#fff6ff 0%,#ffe9fb 45%,#eef2ff 100%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:20; }
+.mega-evo-rays { position:absolute; inset:-50%; background:repeating-conic-gradient(from 0deg, rgba(255,255,255,0) 0deg 12deg, rgba(255,210,46,.35) 12deg 18deg); animation:megaRaysRotate 3s linear infinite; }
+@keyframes megaRaysRotate { to{ transform:rotate(360deg) } }
+.mega-evo-core { position:relative; z-index:2; width:130px; height:130px; display:flex; align-items:center; justify-content:center; animation:megaCorePulse 1.8s ease-in-out; }
+@keyframes megaCorePulse { 0%{transform:scale(.6);opacity:0} 30%{opacity:1} 100%{transform:scale(1)} }
+.mega-evo-mon { width:120px; height:120px; object-fit:contain; filter:drop-shadow(0 0 20px #ff7ad9); animation:megaMonShine .5s ease-in-out infinite alternate; }
+@keyframes megaMonShine { from{filter:drop-shadow(0 0 12px #ffd22e)} to{filter:drop-shadow(0 0 28px #ff7ad9) drop-shadow(0 0 14px #fff)} }
+.mega-evo-ring { position:absolute; border:3px solid #ff7ad9; border-radius:50%; inset:0; opacity:0; animation:megaRing 1.6s ease-out infinite; }
+.mega-evo-ring.r2 { animation-delay:.35s; border-color:#ffd22e; }
+.mega-evo-ring.r3 { animation-delay:.7s; border-color:#7ee0f5; }
+@keyframes megaRing { 0%{transform:scale(.4);opacity:.9} 100%{transform:scale(1.9);opacity:0} }
+.mega-evo-text { position:relative; z-index:3; margin-top:12px; text-align:center; }
+.mega-evo-text b { display:block; font-size:20px; letter-spacing:3px; color:#b32b8a; text-shadow:0 0 10px #ffd22e; animation:megaTextFlash .7s ease-in-out infinite alternate; }
+.mega-evo-text span { display:block; font-size:13px; color:#7a5a75; margin-top:4px; font-weight:700; }
+@keyframes megaTextFlash { from{opacity:.65} to{opacity:1} }
+
 /* ===== 联机对战 ===== */
 .pvp-btn { margin-left: auto; }
 .modal-mask { position: fixed; inset: 0; background: rgba(33, 33, 33, .55); display: flex; align-items: center; justify-content: center; z-index: 70; padding: 18px; }

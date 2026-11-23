@@ -192,8 +192,9 @@ import { WILD_ZONES, movesFor as movesForPoke, movesForFighter } from '../data/g
 import { BALLS, MEDICINES, calcCatchRate, catchTier } from '../data/shop'
 import {
   game, catchPokemon, canCatch, itemCount, useItem, addItem, addCoins,
-  gainExp, tryEvolve, pushAnnouncement, BAG_MAX
+  gainExp, tryEvolve, pushAnnouncement, BAG_MAX, addFriendship, FRIENDSHIP_MAX
 } from '../data/gameStore'
+import { MEGA_STONES } from '../data/megaData'
 import { createBattleUnit, calcDamage, hitCheck, aiChooseMove, multText } from '../data/battleEngine'
 import { toastOk, toastWarn, toastErr } from '../utils/toast'
 import { useTurnFlow } from '../utils/turnFlow'
@@ -447,8 +448,18 @@ function foeDown() {
     addItem(d.name, d.qty)
     logs.value.push(`🎁 ${bt.foe.name} 掉落了「${d.name}」×${d.qty}！`)
   })
+  // 稀有掉落：0.1% 概率获得 Mega 进化石（独立于常规掉落池）
+  if (Math.random() < 0.001) {
+    const stone = MEGA_STONES[Math.floor(Math.random() * MEGA_STONES.length)]
+    addItem(stone, 1)
+    logs.value.push(`💎 惊天大发现！草丛中闪过一道奇光——你拾得了「${stone}」！（概率 0.1%）`)
+    toastOk(`稀有掉落：${stone}！可在训练家面板进行超级进化`)
+  }
   const f = game.bag.find(x => x.uid === bt.myUid)
   if (f) {
+    // 对战胜利提升亲密度（原著：并肩作战加深羁绊）
+    const full = addFriendship(f, 8)
+    if (full) logs.value.push(`💖 ${f.name} 与你的羁绊达到巅峰，亲密度已满！`)
     const ups = gainExp(f, exp)
     const evo = tryEvolve(f, ALL_DEX)
     if (ups.length) logs.value.push(`恭喜！${f.name} 升到了 Lv.${f.level}！`)
@@ -574,6 +585,8 @@ function throwBall(ballName) {
         }
         const f = game.bag.find(x => x.uid === bt.myUid)
         if (f) {
+          const full = addFriendship(f, 6)
+          if (full) logs.value.push(`💖 ${f.name} 与你的羁绊达到巅峰，亲密度已满！`)
           const ups = gainExp(f, exp)
           if (ups.length) logs.value.push(`我方 ${f.name} 升到了 Lv.${f.level}`)
           if (ups.learned && ups.learned.length) {

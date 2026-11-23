@@ -38,11 +38,11 @@ C:\Users\Administrator\Desktop\springBootTest\   # 后端（可选，桌面同�
 
 ## 环境事实（已验证 2026-11-19）
 
-- MySQL 8.4.8：客户端 `C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe`，root/123456，库 `pokemon_db`
+- MySQL 8.0：客户端 `C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe`，root/123456；养成库 `pokemon_game`（用 sql/pokemon_game.sql 建库）
 - Java 17.0.12 在 PATH；Maven **不在 PATH**，在 `C:\Users\Administrator\.m2\wrapper\dists\apache-maven-3.9.9\3477a4f1\bin\mvn.cmd`（脚本自动递归探测）
 - Node：系统可能在 PATH；WorkBuddy 托管 v22 在 `~/.workbuddy/binaries/node/...`；脚本按「PATH→托管→DevEco→常规目录」顺序探测
 - 前端端口 5173，后端端口 8081
-- 当前配置：无 `.env`；前后端已显式绑定本机局域网 IP `192.168.68.29`（`vite.config.js` 的 `host` + `package.json` 的 dev 脚本已去掉 `--host`；后端 `application.properties` 的 `server.address`）；访问地址 `http://192.168.68.29:5173` / `http://192.168.68.29:8081`。绑定后 localhost 不可用；数据库连接仍走 localhost（MySQL root 仅授权 localhost，勿改成 IP）。
+- 当前配置：无 `.env`；前后端已显式绑定本机局域网 IP `192.168.68.59`（`vite.config.js` 的 `host` + `package.json` 的 dev 脚本已去掉 `--host`；后端 `application.properties` 的 `server.address`）；访问地址 `http://192.168.68.59:5173` / `http://192.168.68.59:8081`。绑定后 localhost 不可用；数据库连接仍走 localhost（MySQL root 仅授权 localhost，勿改成 IP）。
 
 ## 关键坑（务必记住）
 
@@ -62,7 +62,7 @@ C:\Users\Administrator\Desktop\springBootTest\   # 后端（可选，桌面同�
 # 方式3：手动命令
 cd pokemon-vue
 npm install --no-audit --no-fund   # node_modules 被删时才需要
-npm run dev                        # http://192.168.68.29:5173
+npm run dev                        # http://192.168.68.59:5173
 
 # 后端（可选，在线模式）
 cd ../springBootTest
@@ -132,6 +132,34 @@ java -jar target/springBootTest-0.0.1-SNAPSHOT.jar --server.port=8081
 ## 后端自测（在线模式）
 
 ```bash
-curl -s --noproxy '*' -X POST http://192.168.68.29:8081/api/user/register -H "Content-Type: application/json" -d '{"username":"testuser","password":"123456"}'
-curl -s --noproxy '*' -X POST http://192.168.68.29:8081/api/user/login -H "Content-Type: application/json" -d '{"username":"testuser","password":"123456"}'
+curl -s --noproxy '*' -X POST http://192.168.68.59:8081/api/user/register -H "Content-Type: application/json" -d '{"username":"testuser","password":"123456"}'
+curl -s --noproxy '*' -X POST http://192.168.68.59:8081/api/user/login -H "Content-Type: application/json" -d '{"username":"testuser","password":"123456"}'
 ```
+
+
+## 战斗特效 / Mega 超级进化（2026-11-23 新增）
+
+### 招式特效
+- 特效配置集中在 `src/data/megaData.js`：`TYPE_FX`（18 属性）+ `MOVE_FX`（27 个招牌招式专属）
+- `fxForMove(move)`：专属特效优先，未配置则按属性兜底，返回 `{anim,emoji,particles,color,glow}`
+- 对战页 `Battle.vue` 的 `doAttack()` 释放招式时按 `move` 播放对应特效（粒子/爆发/光晕/专属动画），并写入战斗日志
+- 现有 94 个招式（`gameData.js` 的 `MOVES`），覆盖原著各属性经典招式
+
+### Mega 超级进化
+- 数据：`src/data/megaData.js` 的 `MEGA_DEX`（20 只可 Mega 宝可梦 + 对应超级石/特性/种族提升）
+- 亲密度：宝可梦对象新增 `friendship`（0~100，`FRIENDSHIP_MAX`），升级 / 对战胜利 / 收服时增长，`💖 互动` 按钮每 30 秒可加 10
+- 进化条件：**亲密度满 100 + 持有对应超级石**；进化后全能力提升、改名形态、记录 `mega` 标记，无立绘时用光环滤镜表现
+- 入口：`训练家` 面板背包卡片（`✨ 超级进化` 按钮 + 动画）；对战中满足条件会出现 Mega 按钮，播放进化动画后强化战斗单位
+- 核心函数（`gameStore.js`）：`addFriendship` / `isFriendshipFull` / `megaEvolve` / `interactFighter`
+
+### 进化石获取
+- 野外对战胜利时 **0.1% 概率**掉落随机超级石（`Adventure.vue` 的 `foeDown()`），独立于常规掉落池
+- 超级石存入背包 `game.bagItems`，仅野外掉落，不在市集出售
+
+### 道具扩充
+- `gameData.js` 的 `ITEMS` 新增恢复类（高级伤药/活力碎片/万灵药/PP补剂）、战斗强化类、普通进化石（草/冰/暗）、珍贵道具（心之鳞片/王者之证/安抚之铃等）
+- `ITEM_KIND_MAX` 由 30 调到 60 以容纳新增道具
+
+### 快捷启动
+- 桌面入口：`C://Users//Administrator//Desktop//一键启动宝可梦项目.bat`（CRLF + GBK + 反斜杠路径），转发到项目内 `一键启动.cmd`
+- `一键启动.cmd` / `启动-前端.cmd` / `启动-后端.cmd` / `停止项目.cmd` / `springBootTest\初始化数据库.bat` 均正常，IP 为 `192.168.68.59`

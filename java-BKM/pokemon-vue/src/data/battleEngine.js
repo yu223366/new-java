@@ -6,9 +6,15 @@ import { POKEDEX_EXTRA, movesFor, typeMultiplier } from './gameData.js'
 
 /** 由图鉴数据生成一名对战单位 */
 export function createBattleUnit(p, level = 50, shiny = false) {
+  // 数值防护：等级/种族值异常时回退默认值，杜绝 NaN 伤害
+  const lv = Number.isFinite(Number(level)) && Number(level) > 0 ? Number(level) : 50
   const ex = POKEDEX_EXTRA[String(p.number)] || {}
-  const st = ex.stats || { hp: 60, atk: 60, def: 60, spa: 60, spd: 60, spe: 60 }
-  const maxHp = Math.round((st.hp * 2 * level) / 100 + level + 10)
+  const raw = ex.stats || {}
+  const st = {}
+  for (const k of ['hp', 'atk', 'def', 'spa', 'spd', 'spe']) {
+    st[k] = Number.isFinite(Number(raw[k])) && Number(raw[k]) > 0 ? Number(raw[k]) : 60
+  }
+  const maxHp = Math.round((st.hp * 2 * lv) / 100 + lv + 10)
   return {
     key: String(p.number) + '-' + Math.random().toString(36).slice(2, 6),
     number: String(p.number),
@@ -16,14 +22,14 @@ export function createBattleUnit(p, level = 50, shiny = false) {
     image: p.image,
     types: [p.category, p.category2].filter(Boolean),
     rarity: p.rarity || p.level || '普通',
-    level,
+    level: lv,
     maxHp,
     hp: maxHp,
-    atk: Math.round((st.atk * 2 * level) / 100 + 5),
-    def: Math.round((st.def * 2 * level) / 100 + 5),
-    spa: Math.round((st.spa * 2 * level) / 100 + 5),
-    spd: Math.round((st.spd * 2 * level) / 100 + 5),
-    spe: Math.round((st.spe * 2 * level) / 100 + 5),
+    atk: Math.round((st.atk * 2 * lv) / 100 + 5),
+    def: Math.round((st.def * 2 * lv) / 100 + 5),
+    spa: Math.round((st.spa * 2 * lv) / 100 + 5),
+    spd: Math.round((st.spd * 2 * lv) / 100 + 5),
+    spe: Math.round((st.spe * 2 * lv) / 100 + 5),
     moves: movesFor(p),
     shiny
   }
@@ -44,8 +50,12 @@ export function calcDamage(attacker, defender, move) {
   if (mult === 0) return { dmg: 0, mult: 0, crit: false, immune: true }
   const crit = Math.random() < 0.08
   const rand = 0.85 + Math.random() * 0.15
-  const base = Math.round((((2 * attacker.level) / 5 + 2) * move.power * (atk / Math.max(1, def))) / 50 + 2)
-  const dmg = Math.max(1, Math.round(base * mult * rand * (crit ? 1.5 : 1)))
+  const lv = Number.isFinite(Number(attacker.level)) ? Number(attacker.level) : 50
+  const a = Number.isFinite(Number(atk)) ? Number(atk) : 60
+  const d = Number.isFinite(Number(def)) && Number(def) > 0 ? Number(def) : 60
+  const base = Math.round((((2 * lv) / 5 + 2) * move.power * (a / d)) / 50 + 2)
+  const raw = base * mult * rand * (crit ? 1.5 : 1)
+  const dmg = Number.isFinite(raw) ? Math.max(1, Math.round(raw)) : 1
   return { dmg, mult, crit }
 }
 

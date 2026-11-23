@@ -91,7 +91,65 @@ export const MOVES = [
   { name: '虫鸣', type: '虫', power: 90, acc: 100, cat: '特殊', effect: '高频鸣叫震慑对手' },
   { name: '蝶舞', type: '虫', power: 0, acc: 100, cat: '变化', effect: '提升自身特攻、特防与速度' },
   { name: '影子分身', type: '一般', power: 0, acc: 100, cat: '变化', effect: '制造分身提升闪避率' },
-  { name: '治愈波动', type: '超能力', power: 0, acc: 100, cat: '变化', effect: '回复自身一定 HP' }
+  { name: '治愈波动', type: '超能力', power: 0, acc: 100, cat: '变化', effect: '回复自身一定 HP' },
+  // —— 原著补充 · 电 ——
+  { name: '放电', type: '电', power: 80, acc: 100, cat: '特殊', effect: '向四周释放强烈电流，有几率麻痹' },
+  { name: '电光', type: '电', power: 65, acc: 100, cat: '物理', effect: '化作电光瞬间突进' },
+  { name: '充电光束', type: '电', power: 50, acc: 90, cat: '特殊', effect: '发射高能光束，有几率降低特防' },
+  { name: '雷击', type: '电', power: 130, acc: 85, cat: '物理', effect: '降下雷神之怒，命中后自身也会受伤' },
+  // —— 原著补充 · 火 ——
+  { name: '火焰拳', type: '火', power: 75, acc: 100, cat: '物理', effect: '裹着火焰的拳头，有几率灼伤' },
+  { name: '闪焰冲锋', type: '火', power: 120, acc: 100, cat: '物理', effect: '全身裹火突击，自身承受反伤' },
+  { name: '过热', type: '火', power: 130, acc: 90, cat: '特殊', effect: '喷出灼热气流，使用后特攻大幅下降' },
+  { name: '烧尽', type: '火', power: 60, acc: 100, cat: '特殊', effect: '用火焰将对手完全烧毁' },
+  // —— 原著补充 · 水 ——
+  { name: '水枪', type: '水', power: 40, acc: 100, cat: '特殊', effect: '喷射高压水流的基础招式' },
+  { name: '泡沫光线', type: '水', power: 65, acc: 100, cat: '特殊', effect: '用泡沫包裹对手，有几率降低速度' },
+  { name: '潮旋', type: '水', power: 35, acc: 85, cat: '特殊', effect: '制造漩涡困住对手，持续造成伤害' },
+  { name: '水流尾', type: '水', power: 90, acc: 90, cat: '物理', effect: '用如鞭的尾巴抽打对手' },
+  // —— 原著补充 · 草 ——
+  { name: '藤鞭', type: '草', power: 45, acc: 100, cat: '物理', effect: '用柔软藤鞭抽打对手' },
+  { name: '寄生种子', type: '草', power: 0, acc: 90, cat: '变化', effect: '寄生在对手身上，每回合吸取 HP' },
+  { name: '飞叶风暴', type: '草', power: 140, acc: 90, cat: '特殊', effect: '掀起叶片风暴，使用后特攻大幅下降' },
+  { name: '木槌', type: '草', power: 120, acc: 100, cat: '物理', effect: '用坚硬树干撞击，自身承受反伤' },
+  // —— 原著补充 · 一般 ——
+  { name: '泰山压顶', type: '一般', power: 85, acc: 100, cat: '物理', effect: '用体重压向对手，有几率畏缩' },
+  { name: '三重攻击', type: '一般', power: 80, acc: 100, cat: '特殊', effect: '融合冷冻光、电击与火焰，有几率麻痹' },
+  { name: '大闹一番', type: '一般', power: 120, acc: 100, cat: '物理', effect: '疯狂乱打，使用后自身混乱' },
+  { name: '剑舞', type: '一般', power: 0, acc: 100, cat: '变化', effect: '斗志高昂地舞剑，大幅提升攻击' },
+  // —— 原著补充 · 格斗 ——
+  { name: '波导弹', type: '格斗', power: 80, acc: 100, cat: '特殊', effect: '释放充满斗志的波动，必定命中' },
+  { name: '真气弹', type: '格斗', power: 120, acc: 70, cat: '特殊', effect: '凝聚真气释放，有几率降低特防' },
+  { name: '爆裂拳', type: '格斗', power: 100, acc: 50, cat: '物理', effect: '威力惊人但命中偏低的重拳' },
+  { name: '击掌奇袭', type: '一般', power: 40, acc: 100, cat: '物理', effect: '先制拍击，有几率使对手畏缩' },
+  // —— 原著补充 · 飞行 ——
+  { name: '燕返', type: '飞行', power: 60, acc: 100, cat: '物理', effect: '以燕式回旋斩击，必定命中' },
+  { name: '暴风', type: '飞行', power: 110, acc: 70, cat: '特殊', effect: '掀起狂暴风暴，有几率混乱' },
+  { name: '啄', type: '飞行', power: 35, acc: 100, cat: '物理', effect: '用尖锐的喙啄击对手' },
+  // —— 原著补充 · 地面 / 岩石 ——
+  { name: '挖洞', type: '地面', power: 80, acc: 100, cat: '物理', effect: '潜入地底，下回合从下方攻击' },
+  { name: '流沙地狱', type: '地面', power: 35, acc: 85, cat: '物理', effect: '用流沙困住对手，持续造成伤害' },
+  { name: '尖石攻击', type: '岩石', power: 100, acc: 80, cat: '物理', effect: '发射尖锐石块，容易击中要害' },
+  { name: '双刃头锤', type: '岩石', power: 150, acc: 80, cat: '物理', effect: '用坚硬头部猛撞，自身承受大量反伤' },
+  // —— 原著补充 · 超能力 / 幽灵 ——
+  { name: '念力', type: '超能力', power: 50, acc: 100, cat: '特殊', effect: '用微弱念力攻击对手' },
+  { name: '预知未来', type: '超能力', power: 120, acc: 100, cat: '特殊', effect: '预定数回合后的未来攻击' },
+  { name: '暗影潜袭', type: '幽灵', power: 120, acc: 100, cat: '物理', effect: '影遁后突袭，先制攻击且必定命中' },
+  { name: '奇异之光', type: '幽灵', power: 0, acc: 100, cat: '变化', effect: '用诡异光芒使对手混乱' },
+  // —— 原著补充 · 冰 / 龙 ——
+  { name: '暴风雪', type: '冰', power: 110, acc: 70, cat: '特殊', effect: '降下暴风雪，有几率冰冻' },
+  { name: '冰砾', type: '冰', power: 40, acc: 100, cat: '物理', effect: '瞬间制造冰刃先制攻击' },
+  { name: '逆鳞', type: '龙', power: 120, acc: 100, cat: '物理', effect: '连续猛撞数回合，之后自身混乱' },
+  { name: '流星群', type: '龙', power: 130, acc: 90, cat: '特殊', effect: '召唤陨石轰击，特攻大幅下降' },
+  // —— 原著补充 · 恶 / 钢 / 妖精 / 毒 / 虫 ——
+  { name: '欺诈', type: '恶', power: 95, acc: 100, cat: '物理', effect: '利用对手的力量反制' },
+  { name: '拍落', type: '恶', power: 65, acc: 100, cat: '物理', effect: '拍飞对手携带的道具' },
+  { name: '钢翼', type: '钢', power: 70, acc: 90, cat: '物理', effect: '用钢铁之翼切割，有几率提升防御' },
+  { name: '子弹拳', type: '钢', power: 40, acc: 100, cat: '物理', effect: '以极快速度先制突刺' },
+  { name: '嬉闹', type: '妖精', power: 90, acc: 90, cat: '物理', effect: '用可爱又危险的动作撞击' },
+  { name: '芳香治疗', type: '妖精', power: 0, acc: 100, cat: '变化', effect: '用芳香治愈全队异常状态' },
+  { name: '毒针', type: '毒', power: 30, acc: 100, cat: '物理', effect: '用毒针刺击，有几率中毒' },
+  { name: '虫咬', type: '虫', power: 60, acc: 100, cat: '物理', effect: '用利齿啃咬对手' }
 ]
 
 // ============ 道具图鉴 ============
@@ -117,7 +175,29 @@ export const ITEMS = [
   { name: '不变之石', kind: '其他', icon: '🪨', effect: '携带后阻止宝可梦进化' },
   { name: '幸运蛋', kind: '其他', icon: '🥚', effect: '携带后获得的经验值提升' },
   { name: '气势披带', kind: '其他', icon: '🎗️', effect: '满 HP 时受到致命攻击会留下 1 点 HP' },
-  { name: '剩饭', kind: '其他', icon: '🍚', effect: '每回合回复少量 HP' }
+  { name: '剩饭', kind: '其他', icon: '🍚', effect: '每回合回复少量 HP' },
+  // —— 原著补充 · 恢复类 ——
+  { name: '高级伤药', kind: '药水', icon: '💉', effect: '回复一只宝可梦 200 点 HP' },
+  { name: '活力碎片', kind: '药水', icon: '🧊', effect: '复活并回复一只宝可梦一半 HP' },
+  { name: '活力块', kind: '药水', icon: '🧊', effect: '复活并回满一只宝可梦 HP' },
+  { name: '万灵药', kind: '药水', icon: '💊', effect: '解除全队所有异常状态' },
+  { name: 'PP 小补剂', kind: '药水', icon: '🔋', effect: '回复一个招式 10 点 PP' },
+  { name: 'PP 全补剂', kind: '药水', icon: '🔋', effect: '回满所有招式的 PP' },
+  // —— 原著补充 · 战斗强化类 ——
+  { name: '力量强化', kind: '其他', icon: '💪', effect: '提升一只宝可梦的攻击能力' },
+  { name: '防御强化', kind: '其他', icon: '🛡️', effect: '提升一只宝可梦的防御能力' },
+  { name: '特攻强化', kind: '其他', icon: '✨', effect: '提升一只宝可梦的特攻能力' },
+  { name: '速度强化', kind: '其他', icon: '💨', effect: '提升一只宝可梦的速度' },
+  { name: '要害攻击', kind: '其他', icon: '🎯', effect: '下一击必定击中要害' },
+  // —— 原著补充 · 进化石（普通）——
+  { name: '草之石', kind: '进化石', icon: '🌿', effect: '使部分草属性宝可梦进化' },
+  { name: '冰之石', kind: '进化石', icon: '❄️', effect: '使部分冰属性宝可梦进化' },
+  { name: '暗之石', kind: '进化石', icon: '🌑', effect: '使部分恶/幽灵属性宝可梦进化' },
+  // —— 原著补充 · 珍贵道具 ——
+  { name: '心之鳞片', kind: '其他', icon: '🐚', effect: '回忆招式时所需的珍贵道具' },
+  { name: '王者之证', kind: '其他', icon: '👑', effect: '携带后有几率使对手畏缩' },
+  { name: '安抚之铃', kind: '其他', icon: '🔔', effect: '携带后更快提升亲密度' },
+  { name: '进化奇石', kind: '其他', icon: '🗿', effect: '携带后提升防御与特防' }
 ]
 
 // ============ TM / HM 技能学习器 ============

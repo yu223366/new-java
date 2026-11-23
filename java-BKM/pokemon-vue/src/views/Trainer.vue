@@ -69,17 +69,29 @@
             </div>
           </div>
           <div v-else class="bag-grid">
-            <div v-for="f in game.bag" :key="f.uid" class="bag-card">
-              <span class="badge lv-普通">Lv.{{ f.level }}</span>
-              <PokeImg :src="f.image" :alt="f.name" img-class="bag-img" />
+            <div v-for="f in game.bag" :key="f.uid" class="bag-card" :class="{ 'mega-evolved': f.mega }">
+              <span class="badge" :class="f.mega ? 'lv-闪光' : 'lv-普通'">Lv.{{ f.level }}</span>
+              <span v-if="f.mega" class="mega-badge">MEGA</span>
+              <div class="bag-sprite-wrap">
+                <PokeImg :src="f.image" :alt="f.name" :img-class="'bag-img' + (f.mega ? ' mega-aura' : '')" />
+                <div v-if="megaEvolvingUid === f.uid" class="mega-evo-mini">
+                  <div class="mega-evo-rays"></div><span class="mega-evo-ring r1"></span><span class="mega-evo-ring r2"></span>
+                </div>
+              </div>
               <b>{{ f.name }}</b>
-              <small class="hint-line">战力 {{ f.power }}</small>
+              <small class="hint-line">战力 {{ f.power }}<span v-if="f.ability"> · {{ f.ability }}</span></small>
               <div class="bar" style="height: 8px; margin: 5px 0 3px"><i :style="{ width: (f.hp / f.maxHp * 100) + '%' }"></i></div>
               <small class="hint-line">HP {{ f.hp }} / {{ f.maxHp }}</small>
               <div class="bar exp-bar" style="height: 6px; margin: 5px 0 3px"><i :style="{ width: Math.min(100, ((f.exp || 0) / 100) * 100) + '%' }"></i></div>
               <small class="hint-line exp-text">EXP {{ f.exp || 0 }} / 100</small>
+              <!-- 亲密度条 -->
+              <div class="bar friend-bar" style="height: 6px; margin: 5px 0 3px"><i :style="{ width: Math.min(100, ((f.friendship || 0) / FRIENDSHIP_MAX) * 100) + '%' }"></i></div>
+              <small class="hint-line friend-text" :class="{ full: isFriendshipFull(f) }">💖 亲密度 {{ f.friendship || 0 }} / {{ FRIENDSHIP_MAX }}</small>
               <div class="bag-actions">
                 <button class="mini-btn" @click="heal(f)">💊 用药</button>
+                <button v-if="!isFriendshipFull(f)" class="mini-btn friend-mini-btn" @click="interact(f)">💖 互动</button>
+                <button v-if="megaCanDo(f)" class="mini-btn mega-mini-btn" @click="doMega(f)">✨ 超级进化</button>
+                <button v-else-if="megaConfig(f) && !f.mega" class="mini-btn mega-mini-disabled" :title="`亲密度需满 ${FRIENDSHIP_MAX}，并持有「${megaConfig(f).stone}」`" disabled>🔒 MEGA</button>
               </div>
             </div>
           </div>
@@ -341,8 +353,10 @@ import { BALLS } from '../data/shop'
 import {
   game, progress, hasBadge, addEgg, hatchEgg, usePotion,
   leagueProgress, isLeagueUnlocked, clearLeagueStage,
-  becomeChampion, resetGame, logBattle, BAG_MAX, eggCooldownRemain
+  becomeChampion, resetGame, logBattle, BAG_MAX, eggCooldownRemain,
+  addFriendship, isFriendshipFull, megaEvolve, interactFighter, FRIENDSHIP_MAX
 } from '../data/gameStore'
+import { canMega } from '../data/megaData'
 import { createBattleUnit, calcDamage, hitCheck, aiChooseMove, multText } from '../data/battleEngine'
 import { useTurnFlow } from '../utils/turnFlow'
 import { toastOk, toastWarn } from '../utils/toast'
@@ -397,6 +411,28 @@ const championBadges = computed(() => {
 function heal(f) {
   const r = usePotion(f.uid, 50)
   if (r.ok) { toastOk(r.msg) } else toastWarn(r.msg)
+}
+
+// ===== Mega 超级进化 =====
+const megaEvolvingUid = ref('')   // 正在播放进化动画的宝可梦 uid
+function megaConfig(f) { return canMega(f) }
+function megaCanDo(f) {
+  const cfg = canMega(f)
+  return !!cfg && !f.mega && isFriendshipFull(f) && (game.bagItems[cfg.stone] || 0) >= 1
+}
+function doMega(f) {
+  if (megaEvolvingUid.value) return
+  megaEvolvingUid.value = f.uid
+  setTimeout(() => {
+    const res = megaEvolve(f.uid)
+    if (res.ok) { toastOk(res.msg) } else { toastWarn(res.msg) }
+    megaEvolvingUid.value = ''
+  }, 1800)
+}
+function interact(f) {
+  const r = interactFighter(f.uid)
+  if (r.ok) toastOk(r.full ? `${f.name} 亲密度已满！可考虑超级进化` : r.msg)
+  else toastWarn(r.msg)
 }
 
 // ===== 物品背包 =====
@@ -615,6 +651,29 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
 .bag-actions { display: flex; gap: 6px; margin-top: 8px; }
 .mini-btn { flex: 1; font-size: 11px; font-weight: 700; padding: 5px 4px; border-radius: 10px; background: #fff; border: 2px solid var(--line); color: var(--ink); }
 .mini-btn:hover { border-color: var(--poke-red); color: var(--poke-red); }
+
+/* ===== 亲密度 / Mega 超级进化 ===== */
+.bag-card.mega-evolved { border-color: #ff7ad9; background: linear-gradient(160deg,#fff7fd,#fffdf5); box-shadow: 0 0 14px rgba(255,122,217,.3); }
+.bag-card .friend-bar > i { background: linear-gradient(90deg,#ff9ce0,#ff4fa3); }
+.friend-text { font-size: 11px; color: #d16aa8; }
+.friend-text.full { font-weight: 800; color: #ff2b8a; animation: friendFullPulse 1.4s ease-in-out infinite; }
+@keyframes friendFullPulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+.mega-badge { position: absolute; top: 8px; right: 8px; background: linear-gradient(90deg,#ff7ad9,#ffd22e); color:#fff; font-size:9px; font-weight:900; padding:2px 6px; border-radius:7px; letter-spacing:1px; }
+.mega-mini-btn { border-color: #ff7ad9 !important; color:#b32b8a !important; background:linear-gradient(100deg,#fff0fb,#fff8e1) !important; animation: megaBtnGlow 1.5s ease-in-out infinite; }
+.mega-mini-btn:hover { background:#ffe4f6 !important; }
+.mega-mini-disabled { opacity:.5; cursor:not-allowed; }
+.friend-mini-btn { border-color:#ff9ce0 !important; color:#d16aa8 !important; }
+.friend-mini-btn:hover { background:#fff0fa !important; border-color:#ff4fa3 !important; }
+@keyframes megaBtnGlow { 0%,100%{box-shadow:0 0 0 2px rgba(255,122,217,.15)} 50%{box-shadow:0 0 12px 3px rgba(255,122,217,.45)} }
+.bag-sprite-wrap { position: relative; display:inline-flex; align-items:center; justify-content:center; }
+.mega-aura { filter: drop-shadow(0 0 10px #ffd22e); animation: bagMegaPulse 1.6s ease-in-out infinite; }
+@keyframes bagMegaPulse { 0%,100%{filter:drop-shadow(0 0 8px #ffd22e)} 50%{filter:drop-shadow(0 0 18px #ff7ad9)} }
+.mega-evo-mini { position:absolute; inset:-18px; pointer-events:none; display:flex; align-items:center; justify-content:center; overflow:visible; }
+.mega-evo-mini .mega-evo-rays { position:absolute; inset:-30px; background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0deg 12deg,rgba(255,210,46,.4) 12deg 18deg); animation:megaRaysRotate 2.5s linear infinite; border-radius:50%; }
+.mega-evo-mini .mega-evo-ring { position:absolute; width:80px; height:80px; border:3px solid #ff7ad9; border-radius:50%; animation:megaRing 1.4s ease-out infinite; }
+.mega-evo-mini .mega-evo-ring.r2 { animation-delay:.5s; border-color:#ffd22e; }
+@keyframes megaRaysRotate { to{ transform:rotate(360deg) } }
+@keyframes megaRing { 0%{transform:scale(.5);opacity:.9} 100%{transform:scale(2);opacity:0} }
 
 .badge-wall { display: grid; grid-template-columns: repeat(8, 1fr); gap: 16px; padding-top: 10px; }
 /* 相框陈列样式 */

@@ -6,6 +6,7 @@
 import { reactive, computed, watch } from 'vue'
 import { BUILTIN_POKEMON } from './pokemon.js'
 import { POKEDEX_EXTRA, MOVES, movesFor, learnableMoves } from './gameData.js'
+import { canMega } from './megaData.js'
 import { BALLS, findShopItem } from './shop.js'
 import { saveState, loadState, currentUser } from '../api/game.js'
 
@@ -18,8 +19,8 @@ function zeroBalls() {
 
 /** 每种道具持有上限（防数据膨胀卡死） */
 export const ITEM_MAX = 99
-/** 物品种类上限 */
-export const ITEM_KIND_MAX = 30
+/** 物品种类上限（含 Mega 超级石，调高以容纳新增道具） */
+export const ITEM_KIND_MAX = 60
 
 /** 存档键：按登录账号隔离（未登录用 guest），实现账号间数据独立 */
 function stateKey() {
@@ -76,11 +77,14 @@ function load() {
         f.image = '/pokemon/156.png'
       }
     });
-    // 旧存档迁移：老精灵没有持久化技能，按属性补一套初始招式
+    // 旧存档迁移：老精灵没有持久化技能，按属性补一套初始招式；补亲密度/Mega 字段
     (state.bag || []).forEach(f => {
       if (!Array.isArray(f.moves)) {
         f.moves = movesFor({ category: f.category, category2: f.category2 }).slice(0, 2).map(m => m.name)
       }
+      if (typeof f.friendship !== 'number') f.friendship = 0
+      if (typeof f.mega !== 'boolean') f.mega = false
+      if (!f.baseName) f.baseName = f.name
     })
     // 旧存档迁移：联盟进度由标量改为按地区记录
     if (typeof state.champion === 'boolean') state.champion = { kanto: state.champion, johto: false }
@@ -230,9 +234,81 @@ export function makeFighter(p, level = 5, shiny = false) {
     power,
     shiny,
     exp: 0,
+    friendship: 0,          // 亲密度：满值 100 时可进行 Mega 进化
+    mega: false,            // 是否已 Mega 进化（本场/本形态）
+    baseName: p.name,       // 记录初始名，供 Mega 判定（即便普通进化后也能追溯到可 Mega 的原形态）
     moves: movesFor(p).slice(0, 2).map(m => m.name),
     caughtAt: now()
   }
+}
+
+/** 亲密度上限 */
+export const FRIENDSHIP_MAX = 100
+
+/** 提升亲密度：返回是否达到满值（用于进化提示） */
+export function addFriendship(fighter, amount = 1) {
+  if (!fighter) return false
+  const before = Number(fighter.friendship) || 0
+  fighter.friendship = Math.min(FRIENDSHIP_MAX, before + amount)
+  return before < FRIENDSHIP_MAX && fighter.friendship >= FRIENDSHIP_MAX
+}
+
+/** 亲密度是否满值 */
+export function isFriendshipFull(fighter) {
+  return !!fighter && (Number(fighter.friendship) || 0) >= FRIENDSHIP_MAX
+}
+
+/**
+ * 互动抚摸：提升亲密度（每只宝可梦每 30 秒一次，防止瞬间刷满）。
+ * @returns {{ok:boolean, msg:string, full:boolean}}
+ */
+export function interactFighter(fighterUid) {
+  const f = (game.bag || []).find(x => x.uid === fighterUid)
+  if (!f) return { ok: false, msg: '未找到这只宝可梦', full: false }
+  const now = Date.now()
+  if (f.lastInteract && now - f.lastInteract < 30 * 1000) {
+    const left = Math.ceil((30 * 1000 - (now - f.lastInteract)) / 1000)
+    return { ok: false, msg: `${f.name} 还需要 ${left} 秒才想再互动`, full: false }
+  }
+  f.lastInteract = now
+  const full = addFriendship(f, 10)
+  return { ok: true, msg: `💖 你和 ${f.name} 互动，亲密度提升到 ${f.friendship}/${FRIENDSHIP_MAX}`, full }
+}
+
+/**
+ * Mega 超级进化：亲密度满值 + 持有对应超级石。
+ * 进化后提升种族/战力、改名形态、记录 mega 标记，并消耗 1 颗石头。
+ * @returns {{ok:boolean, msg:string, from?:string, to?:string}}
+ */
+export function megaEvolve(fighterUid) {
+  const f = (game.bag || []).find(x => x.uid === fighterUid)
+  if (!f) return { ok: false, msg: '未找到这只宝可梦' }
+  const cfg = canMega(f)
+  if (!cfg) return { ok: false, msg: `${f.name} 无法进行超级进化` }
+  if (f.mega) return { ok: false, msg: `${f.name} 已经是超级进化形态` }
+  if (!isFriendshipFull(f)) {
+    return { ok: false, msg: `亲密度不足（${f.friendship || 0}/${FRIENDSHIP_MAX}），满值后才能超级进化` }
+  }
+  if ((game.bagItems[cfg.stone] || 0) < 1) {
+    return { ok: false, msg: `缺少「${cfg.stone}」，野外冒险有 0.1% 概率获得` }
+  }
+  // 消耗进化石
+  game.bagItems[cfg.stone] -= 1
+  const fromName = f.name
+  // 提升种族值与战力
+  const b = 1 + cfg.boost
+  f.megaBase = { maxHp: f.maxHp, hp: f.hp, atk: f.atk, def: f.def, power: f.power, category: f.category, category2: f.category2 }
+  f.maxHp = Math.round(f.maxHp * b)
+  f.hp = f.maxHp
+  f.atk = Math.round(f.atk * (1 + cfg.boost))
+  f.def = Math.round(f.def * (1 + cfg.boost))
+  f.power = Math.round(f.power * (1 + cfg.boost))
+  f.type = cfg.type
+  f.ability = cfg.ability
+  f.name = cfg.megaName
+  f.mega = true
+  f.megaAt = now()
+  return { ok: true, msg: `✨ ${fromName} 超级进化成了 ${f.name}！`, from: fromName, to: f.name, cfg }
 }
 
 /** 捕捉成功：入背包 + 写记录 + 更新图鉴进度（带容量/重复保护） */
@@ -529,6 +605,8 @@ export function gainExp(fighter, exp) {
     fighter.atk += 1
     fighter.def += 1
     fighter.power += 2
+    // 原著：陪伴升级提升亲密度（携带安抚之铃翻倍）
+    addFriendship(fighter, fighter.item === '安抚之铃' ? 12 : 6)
     levels.push(fighter.level)
     const mv = tryLearnOnLevelUp(fighter)
     if (mv) learned.push({ name: mv.name, type: mv.type, level: fighter.level })

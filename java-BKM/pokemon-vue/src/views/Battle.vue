@@ -62,33 +62,27 @@
             <span v-for="(u, i) in foeTeam" :key="'f' + i" :class="['tb-dot foe', { alive: u.hp > 0, cur: i === foeIdx }]"></span>
           </div>
 
-          <div class="arena">
-            <div class="side">
-              <span class="side-name">{{ curMine.name }} <small v-if="curMine.mega" class="mega-tag">MEGA</small> <small>Lv.{{ curMine.level }} · 我方</small></span>
-              <div class="hp-bar"><i :style="{ width: hpPct(curMine) + '%', background: hpColor(curMine) }"></i></div>
-              <span class="hp-text">{{ curMine.hp }} / {{ curMine.maxHp }}</span>
-              <div class="sprite-wrap">
-                <PokeImg :src="curMine.image" :alt="curMine.name" :img-class="'side-img' + (hitMine ? ' hit-anim hit-flash' : '') + (curMine.mega ? ' mega-aura' : '')" />
-                <div v-if="fxMine.show" :key="fxMine.key" class="fx-layer" :class="fxMine.anim" :style="{ '--fx-color': fxMine.color, '--fx-glow': fxMine.glow }">
-                  <span v-for="(p, i) in fxMine.particlesList" :key="i" class="fx-particle"
-                    :style="{ '--px': p.x + 'px', '--py': p.y + 'px', '--pd': p.d + 's', '--ps': p.s, '--pr': p.r + 'deg' }">{{ fxMine.emoji }}</span>
-                  <span class="fx-burst"></span>
-                  <span class="fx-label">{{ fxMine.name }}</span>
-                </div>
+          <!-- 3D 对战舞台：血条/名字为叠加层，战斗逻辑不变 -->
+          <div class="arena arena-3d">
+            <BattleArena3D
+              :mine="curMine"
+              :foe="curFoe"
+              :hit-mine="hitMine"
+              :hit-foe="hitFoe"
+              :fx-mine="fxMine"
+              :fx-foe="fxFoe"
+              :mega-evolving="megaEvolving"
+            />
+            <div class="arena-hud">
+              <div class="hud-side hud-mine">
+                <span class="side-name">{{ curMine.name }} <small v-if="curMine.mega" class="mega-tag">MEGA</small> <small>Lv.{{ curMine.level }} · 我方</small></span>
+                <div class="hp-bar"><i :style="{ width: hpPct(curMine) + '%', background: hpColor(curMine) }"></i></div>
+                <span class="hp-text">{{ curMine.hp }} / {{ curMine.maxHp }}</span>
               </div>
-            </div>
-            <div class="side" style="align-items: flex-end">
-              <span class="side-name">{{ curFoe.name }} <small v-if="curFoe.mega" class="mega-tag">MEGA</small> <small>Lv.{{ curFoe.level }} · 对手</small></span>
-              <div class="hp-bar"><i :style="{ width: hpPct(curFoe) + '%', background: hpColor(curFoe) }"></i></div>
-              <span class="hp-text">{{ curFoe.hp }} / {{ curFoe.maxHp }}</span>
-              <div class="sprite-wrap">
-                <PokeImg :src="curFoe.image" :alt="curFoe.name" :img-class="'side-img flip' + (hitFoe ? ' hit-anim hit-flash' : '') + (curFoe.mega ? ' mega-aura' : '')" />
-                <div v-if="fxFoe.show" :key="fxFoe.key" class="fx-layer" :class="fxFoe.anim" :style="{ '--fx-color': fxFoe.color, '--fx-glow': fxFoe.glow }">
-                  <span v-for="(p, i) in fxFoe.particlesList" :key="i" class="fx-particle"
-                    :style="{ '--px': p.x + 'px', '--py': p.y + 'px', '--pd': p.d + 's', '--ps': p.s, '--pr': p.r + 'deg' }">{{ fxFoe.emoji }}</span>
-                  <span class="fx-burst"></span>
-                  <span class="fx-label">{{ fxFoe.name }}</span>
-                </div>
+              <div class="hud-side hud-foe">
+                <span class="side-name">{{ curFoe.name }} <small v-if="curFoe.mega" class="mega-tag">MEGA</small> <small>Lv.{{ curFoe.level }} · 对手</small></span>
+                <div class="hp-bar"><i :style="{ width: hpPct(curFoe) + '%', background: hpColor(curFoe) }"></i></div>
+                <span class="hp-text">{{ curFoe.hp }} / {{ curFoe.maxHp }}</span>
               </div>
             </div>
           </div>
@@ -224,6 +218,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import NavBar from '../components/NavBar.vue'
 import PokeImg from '../components/PokeImg.vue'
+import BattleArena3D from '../components/BattleArena3D.vue'
 import { pokemonList } from '../api'
 import { game, logBattle, megaEvolve, isFriendshipFull, FRIENDSHIP_MAX } from '../data/gameStore'
 import { ALL_DEX } from '../data/dex'
@@ -678,6 +673,13 @@ onUnmounted(() => {
 .tb-dot.cur { box-shadow: 0 0 0 3px rgba(255, 203, 5, .6); }
 
 .arena { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; background: linear-gradient(135deg, #fff8e1, #eef2ff); border-radius: 16px; padding: 18px; }
+/* 3D 舞台：铺满容器，HUD 浮在画面上方 */
+.arena-3d { display: block; position: relative; height: 380px; padding: 0; overflow: hidden; background: #f4f7ff; }
+.arena-hud { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 18px; }
+.hud-side { display: flex; flex-direction: column; gap: 5px; max-width: 250px; }
+.hud-mine { align-self: flex-start; }
+.hud-foe { align-self: flex-end; text-align: right; }
+.hud-foe .hp-bar { margin-left: auto; }
 .side { display: flex; flex-direction: column; gap: 6px; }
 .side-name { font-weight: 800; font-size: 15px; }
 .side-name small { color: var(--ink-light); font-weight: 400; }

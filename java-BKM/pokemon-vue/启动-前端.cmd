@@ -69,6 +69,6 @@ if errorlevel 1 (
     goto wait_browser
 )
 :open_now
-start "" "http://192.168.68.59:5173"
-echo [完成] 已打开浏览器：http://192.168.68.59:5173
+start "" "http://192.168.68.38:5173"
+echo [完成] 已打开浏览器：http://192.168.68.38:5173
 exit /b 0

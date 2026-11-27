@@ -3,123 +3,25 @@
 > vite
 
 
-  [32m[1mVITE[22m v6.4.6[39m  [2mready in [0m[1m428[22m[2m[0m ms[22m
+  [32m[1mVITE[22m v6.4.6[39m  [2mready in [0m[1m435[22m[2m[0m ms[22m
 
-  [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.68.59:[1m5173[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.68.38:[1m5173[22m/[39m
 [2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
-[2m11:02:51[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:02:56[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue[22m
-[2m11:03:05[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue[22m
-[2m11:03:11[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue[22m
-[2m11:03:24[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mdist_check_temp/index.html[22m
-[2m11:21:17[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue, /src/components/StarterSelect.vue, /src/views/Login.vue, /src/views/Home.vue, /src/components/AnnouncementBar.vue, /src/views/Pokedex.vue, /src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue, /src/views/Market.vue, /src/views/PokeCenter.vue, /src/views/Trainer.vue, /src/views/Categories.vue, /src/views/Lore.vue, /src/views/Tools.vue[22m
-[2m11:21:26[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue, /src/components/StarterSelect.vue, /src/views/Login.vue, /src/views/Home.vue, /src/components/AnnouncementBar.vue, /src/views/Pokedex.vue, /src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue, /src/views/Market.vue, /src/views/PokeCenter.vue, /src/views/Trainer.vue, /src/views/Categories.vue, /src/views/Lore.vue, /src/views/Tools.vue[22m
-[2m11:22:03[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue, /src/components/StarterSelect.vue, /src/views/Login.vue, /src/views/Home.vue, /src/components/AnnouncementBar.vue, /src/views/Pokedex.vue, /src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue, /src/views/Market.vue, /src/views/PokeCenter.vue, /src/views/Trainer.vue[22m
-[2m11:22:09[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue, /src/components/StarterSelect.vue, /src/views/Login.vue, /src/views/Home.vue, /src/components/AnnouncementBar.vue, /src/views/Pokedex.vue, /src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue, /src/views/Market.vue, /src/views/PokeCenter.vue, /src/views/Trainer.vue[22m
-[2m11:22:17[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue, /src/components/StarterSelect.vue, /src/views/Login.vue, /src/views/Home.vue, /src/components/AnnouncementBar.vue, /src/views/Pokedex.vue, /src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue, /src/views/Market.vue, /src/views/PokeCenter.vue, /src/views/Trainer.vue[22m
-[2m11:22:21[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue, /src/components/StarterSelect.vue, /src/views/Login.vue, /src/views/Home.vue, /src/components/AnnouncementBar.vue, /src/views/Pokedex.vue, /src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue, /src/views/Market.vue, /src/views/PokeCenter.vue, /src/views/Trainer.vue[22m
-[2m11:22:25[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue, /src/components/StarterSelect.vue, /src/views/Login.vue, /src/views/Home.vue, /src/components/AnnouncementBar.vue, /src/views/Pokedex.vue, /src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue, /src/views/Market.vue, /src/views/PokeCenter.vue, /src/views/Trainer.vue[22m
-[2m11:22:29[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:22:35[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:22:40[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:22:46[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:22:55[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:23:10[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:23:14[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:23:22[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:23:27[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:23:32[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
-[2m11:23:45[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue?vue&type=style&index=0&scoped=710072a6&lang.css[22m
-[2m11:24:03[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mdist_fxcheck/index.html[22m
-[2m11:30:39[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Adventure.vue[22m
-[2m11:30:48[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Adventure.vue[22m
-[2m11:31:06[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Adventure.vue[22m
-[2m11:31:15[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Trainer.vue[22m
-[2m11:31:50[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue, /src/components/StarterSelect.vue, /src/views/Login.vue, /src/views/Home.vue, /src/components/AnnouncementBar.vue, /src/views/Pokedex.vue, /src/views/Adventure.vue, /src/views/Gyms.vue, /src/views/Battle.vue, /src/views/Market.vue, /src/views/PokeCenter.vue, /src/views/Trainer.vue[22m
-[2m11:31:50[22m [31m[1m[vite][22m[39m [31mInternal server error: [vue/compiler-sfc] Missing semicolon. (87:32)
-
-D:/workSpace/new-java/java-BKM/pokemon-vue/src/views/Trainer.vue
-425|    setTimeout(() => {
-426|      const res = megaEvolve(f.uid)
-427|      if (res.ok) toastOk(res.msg) else toastWarn(res.msg)
-   |                                  ^
-428|      megaEvolvingUid.value = ''
-429|    }, 1800)[39m
-  Plugin: [35mvite:vue[39m
-  File: [36mD:/workSpace/new-java/java-BKM/pokemon-vue/src/views/Trainer.vue[39m:87:32
-[33m  75 |                <div class="bag-sprite-wrap">
-  76 |                  <PokeImg :src="f.image" :alt="f.name" :img-class="'bag-img' + (f.mega ? ' mega-aura' : '')" />
-  77 |                  <div v-if="megaEvolvingUid === f.uid" class="mega-evo-mini">
-     |                                           ^
-  78 |                    <div class="mega-evo-rays"></div><span class="mega-evo-ring r1"></span><span class="mega-evo-ring r2"></span>
-  79 |                  </div>[39m
-      at constructor (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:369:19)
-      at Parser.raise (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:6632:19)
-      at Parser.semicolon (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:6968:10)
-      at Parser.parseExpressionStatement (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:10325:10)
-      at Parser.parseStatementContent (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9932:19)
-      at Parser.parseStatementLike (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9794:17)
-      at Parser.parseStatementOrSloppyAnnexBFunctionDeclaration (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9784:17)
-      at Parser.parseIfStatement (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:10170:28)
-      at Parser.parseStatementContent (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9823:21)
-      at Parser.parseStatementLike (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9794:17)
-[2m11:31:50[22m [31m[1m[vite][22m[39m [31mInternal server error: [vue/compiler-sfc] Missing semicolon. (87:32)
-
-D:/workSpace/new-java/java-BKM/pokemon-vue/src/views/Trainer.vue
-425|    setTimeout(() => {
-426|      const res = megaEvolve(f.uid)
-427|      if (res.ok) toastOk(res.msg) else toastWarn(res.msg)
-   |                                  ^
-428|      megaEvolvingUid.value = ''
-429|    }, 1800)[39m
-  Plugin: [35mvite:vue[39m
-  File: [36mD:/workSpace/new-java/java-BKM/pokemon-vue/src/views/Trainer.vue[39m:87:32
-[33m  75 |                <div class="bag-sprite-wrap">
-  76 |                  <PokeImg :src="f.image" :alt="f.name" :img-class="'bag-img' + (f.mega ? ' mega-aura' : '')" />
-  77 |                  <div v-if="megaEvolvingUid === f.uid" class="mega-evo-mini">
-     |                                           ^
-  78 |                    <div class="mega-evo-rays"></div><span class="mega-evo-ring r1"></span><span class="mega-evo-ring r2"></span>
-  79 |                  </div>[39m
-      at constructor (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:369:19)
-      at Parser.raise (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:6632:19)
-      at Parser.semicolon (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:6968:10)
-      at Parser.parseExpressionStatement (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:10325:10)
-      at Parser.parseStatementContent (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9932:19)
-      at Parser.parseStatementLike (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9794:17)
-      at Parser.parseStatementOrSloppyAnnexBFunctionDeclaration (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9784:17)
-      at Parser.parseIfStatement (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:10170:28)
-      at Parser.parseStatementContent (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9823:21)
-      at Parser.parseStatementLike (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9794:17)
-[2m11:31:50[22m [31m[1m[vite][22m[39m [31mInternal server error: [vue/compiler-sfc] Missing semicolon. (87:32)
-
-D:/workSpace/new-java/java-BKM/pokemon-vue/src/views/Trainer.vue
-425|    setTimeout(() => {
-426|      const res = megaEvolve(f.uid)
-427|      if (res.ok) toastOk(res.msg) else toastWarn(res.msg)
-   |                                  ^
-428|      megaEvolvingUid.value = ''
-429|    }, 1800)[39m
-  Plugin: [35mvite:vue[39m
-  File: [36mD:/workSpace/new-java/java-BKM/pokemon-vue/src/views/Trainer.vue[39m:87:32
-[33m  75 |                <div class="bag-sprite-wrap">
-  76 |                  <PokeImg :src="f.image" :alt="f.name" :img-class="'bag-img' + (f.mega ? ' mega-aura' : '')" />
-  77 |                  <div v-if="megaEvolvingUid === f.uid" class="mega-evo-mini">
-     |                                           ^
-  78 |                    <div class="mega-evo-rays"></div><span class="mega-evo-ring r1"></span><span class="mega-evo-ring r2"></span>
-  79 |                  </div>[39m
-      at constructor (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:369:19)
-      at Parser.raise (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:6632:19)
-      at Parser.semicolon (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:6968:10)
-      at Parser.parseExpressionStatement (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:10325:10)
-      at Parser.parseStatementContent (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9932:19)
-      at Parser.parseStatementLike (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9794:17)
-      at Parser.parseStatementOrSloppyAnnexBFunctionDeclaration (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9784:17)
-      at Parser.parseIfStatement (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:10170:28)
-      at Parser.parseStatementContent (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9823:21)
-      at Parser.parseStatementLike (D:\workSpace\new-java\java-BKM\pokemon-vue\node_modules\@babel\parser\lib\index.js:9794:17)
-[2m11:33:59[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Trainer.vue[22m
-[2m11:35:08[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mdist_verify/index.html[22m
-[2m11:35:14[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mdist_verify/index.html[22m
-[2m11:35:15[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mdist_verify/index.html[22m
-[2m11:36:45[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mdist_fxcheck/index.html[22m
-[2m11:36:55[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mdist_verify/index.html[22m
+[2m16:38:37[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
+[2m16:38:41[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue[22m
+[2m16:38:41[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32m✨ new dependencies optimized: [33mthree[32m[39m
+[2m16:38:41[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32m✨ optimized dependencies changed. reloading[39m
+[2m16:38:46[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/Battle.vue?vue&type=style&index=0&scoped=710072a6&lang.css[22m
+[2m16:41:22[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/BattleArena3D.vue[22m
+[2m16:41:22[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32m✨ new dependencies optimized: [33mthree/examples/jsm/loaders/GLTFLoader.js[32m[39m
+[2m16:41:22[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32m✨ optimized dependencies changed. reloading[39m
+[2m16:41:26[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/BattleArena3D.vue[22m
+[2m16:41:38[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/BattleArena3D.vue[22m
+[2m16:41:42[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/BattleArena3D.vue[22m
+[2m16:41:46[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/BattleArena3D.vue[22m
+[2m16:41:52[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/BattleArena3D.vue[22m
+[2m16:42:00[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/BattleArena3D.vue[22m
+[2m16:42:06[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/BattleArena3D.vue[22m
+[2m16:45:48[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mpublic/models/viewer.html[22m
+[2m16:45:48[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mpublic/models/viewer.html[22m
+^C

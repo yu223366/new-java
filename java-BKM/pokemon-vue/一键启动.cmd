@@ -35,15 +35,15 @@ netstat -ano | findstr ":8081" | findstr "LISTENING" >nul
 if errorlevel 1 (
     echo [本地模式] 后端未启动，前端使用内置数据。右上角显示"本地模式"即正常。
 ) else (
-    echo [就绪] 后端  http://192.168.68.59:8081
+    echo [就绪] 后端  http://192.168.68.38:8081
 )
 netstat -ano | findstr ":5173" | findstr "LISTENING" >nul
 if errorlevel 1 (
     echo [警告] 前端 5173 未就绪，请查看 _vite.log
 ) else (
-    echo [就绪] 前端  http://192.168.68.59:5173
-    start "" "http://192.168.68.59:5173"
-    echo [完成] 已打开浏览器：http://192.168.68.59:5173
+    echo [就绪] 前端  http://192.168.68.38:5173
+    start "" "http://192.168.68.38:5173"
+    echo [完成] 已打开浏览器：http://192.168.68.38:5173
 )
 
 rem 前端「假就绪」排查：Vite 模块解析失败也会监听 5173，需扫日志确认

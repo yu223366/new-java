@@ -58,6 +58,12 @@ const routes = [
     meta: { title: '玩家对战中心', requiresAuth: true }
   },
   {
+    path: '/battle3d',
+    name: 'Battle3D',
+    component: () => import('../views/Battle3D.vue'),
+    meta: { title: '3D 对战舞台（实验）', requiresAuth: true }
+  },
+  {
     path: '/market',
     name: 'Market',
     component: () => import('../views/Market.vue'),

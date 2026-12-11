@@ -45,6 +45,7 @@ const links = [
   { path: '/adventure', name: '野外捕捉', icon: '🌿' },
   { path: '/gyms', name: '道馆挑战', icon: '🏛️' },
   { path: '/battle', name: '对战中心', icon: '⚔️' },
+  { path: '/battle3d', name: '3D 对战', icon: '🕹️' },
   { path: '/market', name: '市集', icon: '🛒' },
   { path: '/tools', name: '工具百科', icon: '🧰' },
   { path: '/pokecenter', name: '宝可梦中心', icon: '🏥' },

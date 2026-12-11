@@ -1,6 +1,48 @@
 # AI_START_HERE.md —— 宝可梦项目快速启动提醒（AI 必读）
 
 > 本文件是给 AI 看的"备忘单"。每次电脑重置后，AI 读这一份即可完成全部启动，不要重复探索环境。
+
+## ✅ 2026-12-11 实测已成功启动（在线模式，前后端联通）
+
+项目已迁移到 `D:\workSpace\new-java\java-BKM`，本机 IP 仍是 `192.168.68.38`。完整启动流程（本次已验证，约 2 分钟）：
+
+```bash
+# 1) 前端依赖（node_modules 被删时才需要，约 1 分钟）
+cd "D:/workSpace/new-java/java-BKM/pokemon-vue" && npm install --no-audit --no-fund
+
+# 2) 前端（后台常驻）
+cd "D:/workSpace/new-java/java-BKM/pokemon-vue" && npm run dev > _vite.log 2>&1
+#   成功标志：日志出现 "Network: http://192.168.68.38:5173/"
+
+# 3) 建库 + 导入数据（MySQL 8.0 已在 3306 监听时）
+cd "D:/workSpace/new-java/java-BKM/springBootTest"
+mysql -uroot -p123456 --default-character-set=utf8mb4 < sql/pokemon_game.sql
+mysql -uroot -p123456 --default-character-set=utf8mb4 pokemon_game < sql/t_pokemon_data.sql
+#   验证：t_pokemon 应有 1025 行
+
+# 4) 编译后端（jar 被删时才需要，约 15 秒）
+cd "D:/workSpace/new-java/java-BKM/springBootTest"
+"C:/Users/Administrator/.m2/wrapper/dists/apache-maven-3.9.16-bin/5grr65jo27hi51sujmtcldfovl/apache-maven-3.9.16/bin/mvn.cmd" clean package -DskipTests -q
+
+# 5) 后端（后台常驻，显式端口防环境变量劫持）
+cd "D:/workSpace/new-java/java-BKM/springBootTest"
+SERVER_PORT= java -jar target/springBootTest-0.0.1-SNAPSHOT.jar --server.port=8081 > log/_run.log 2>&1
+#   成功标志：日志出现 "Started SpringBootTestApplication"、"Tomcat started on port 8081"
+
+# 6) 验证联通
+curl -s --noproxy '*' "http://192.168.68.38:5173/api/pokemon/list" | grep -o '"id"' | wc -l   # 应输出 1025
+```
+
+访问：`http://192.168.68.38:5173`（localhost 不可用，因绑定了局域网 IP）。管理员 `admin/123456`。
+
+### ⚠️ 曾丢失并已重建的两个源文件（2026-12-11）
+
+项目迁移到 D 盘时，以下两个文件整个丢失，导致 Vite 报 `Failed to resolve import`、页面出现红色错误覆盖层。已依据调用契约重建，**勿删除**：
+
+- `src/data/megaData.js`：导出 `MEGA_DEX`(20只) / `MEGA_STONES` / `canMega` / `TYPE_FX`(18属性) / `MOVE_FX`(26招式) / `fxForMove`
+- `src/components/BattleArena3D.vue`：对战 3D 舞台组件（纯 CSS 透视，无 three.js 依赖），props = mine/foe/hitMine/hitFoe/fxMine/fxFoe/megaEvolving
+
+**排查前端"假就绪"**：HTTP 200 不代表页面可用。`npm run dev` 后必须看 `_vite.log` 有无 `Failed to resolve import` / `Internal server error`；最可靠的是跑一次 `npm run build`（全量编译，任何模块缺失/语法错误都会暴露）。本次已验证 build 通过、全站模块转换 200、日志无 error。
 > 用户偏好：中文沟通、结构化输出、直接交付可运行成果、少追问。
 
 ## ⚠️ 最重要：项目已改造为「双模式通用版」
@@ -14,32 +56,36 @@
 - 首页右上角有模式标识：绿色`● 在线` / 黄色`● 本地模式`
 - 若用户只是想看网页/演示，直接启动前端即可，无需折腾后端和数据库
 
-## 一、项目清单与固定路径（不要改）
+## 一、项目清单与固定路径（2026-12-11 更新：项目已从桌面迁移到 D 盘）
+
+> ⚠️ 旧桌面路径 `C:\Users\Administrator\Desktop\pokemon-vue` / `...\springBootTest` 及桌面一键脚本**均已不存在**，勿再使用。
 
 | 项 | 路径 |
 |---|---|
-| 前端 Vue3+Vite | `C:\Users\Administrator\Desktop\pokemon-vue` |
-| 后端 SpringBoot | `C:\Users\Administrator\Desktop\springBootTest` |
-| SQL 文件 | `C:\Users\Administrator\Desktop\springBootTest\sql\pokemon.sql` |
-| 一键启动脚本 | `C:\Users\Administrator\Desktop\一键启动宝可梦项目.bat`（GBK） |
-| 一键停止脚本 | `C:\Users\Administrator\Desktop\一键停止宝可梦项目.bat`（GBK） |
+| 项目根目录 | `D:\workSpace\new-java\java-BKM` |
+| 前端 Vue3+Vite | `D:\workSpace\new-java\java-BKM\pokemon-vue` |
+| 后端 SpringBoot | `D:\workSpace\new-java\java-BKM\springBootTest` |
+| SQL 文件 | `...\springBootTest\sql\pokemon_game.sql`（建库建表）、`t_pokemon_data.sql`（1025 只图鉴数据）、`pokemon.sql`（旧版） |
+| 一键启动脚本 | `D:\workSpace\new-java\java-BKM\pokemon-vue\一键启动.cmd`（GBK，用相对路径 `%~dp0`，可直接双击） |
+| 一键停止脚本 | `D:\workSpace\new-java\java-BKM\pokemon-vue\停止项目.cmd`（GBK） |
 
 ## 二、本机环境（已探测确认，无需重复查）
 
-- **Java**：17.0.12（在 PATH）
+- **Java**：21.0.10（在 PATH；旧备忘单写的 17.0.12 已过时，pom 目标版本仍是 17，向下兼容可正常编译运行）
 - **Node**：22.22.2，**npm**：10.9.7（在 PATH）
-- **Maven**：**不在 PATH**！路径为
-  `C:\Users\Administrator\.m2\wrapper\dists\apache-maven-3.9.9\3477a4f1\bin\mvn.cmd`
-  （start.bat 已自动递归探测 `.m2\wrapper\dists` 下的 mvn.cmd）
-- **MySQL**：8.4.8，客户端 `C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe`
+- **Maven**：**不在 PATH**！现有版本为 3.9.16，路径为
+  `C:\Users\Administrator\.m2\wrapper\dists\apache-maven-3.9.16-bin\5grr65jo27hi51sujmtcldfovl\apache-maven-3.9.16\bin\mvn.cmd`
+  （旧备忘单的 3.9.9 路径已不存在；`启动-后端.cmd` 会自动递归探测 `.m2\wrapper\dists` 下的 mvn.cmd，因此无需手改脚本）
+- **MySQL**：8.0，客户端 `C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe`（旧备忘单的 8.4 路径已不存在，服务在 3306 已监听）
   - 用户名 `root` 密码 `123456`
-  - 库 `pokemon_db`，表 `t_user`、`t_pokemon`
+  - 库 `pokemon_game`（注意不是旧的 pokemon_db），13 张表：`t_user`、`t_pokemon`、`player`、`player_pokemon`、`player_bag`、`gym`、`badge`、`item`、`skill_base`、`region`、`chapter`、`admin`、`announcement`
+  - **导入 SQL 必须加 `--default-character-set=utf8mb4`**，否则中文默认值（如 `rarity DEFAULT '普通'`）报 `ERROR 1067`；且 `t_pokemon_data.sql` 无 `USE` 语句，须显式指定库：`mysql -uroot -p123456 --default-character-set=utf8mb4 pokemon_game < sql\t_pokemon_data.sql`
 - **代理坑**：bash 里有 `http_proxy`，用 curl 测本地接口必须加 `--noproxy '*'`
 - **端口坑**：环境变量 `SERVER_PORT` 会覆盖 SpringBoot 配置 → 启动必须显式 `--server.port=8081`
 
 ## 三、一键启动（推荐，最简单）
 
-直接让用户**双击** `C:\Users\Administrator\Desktop\一键启动宝可梦项目.bat`。
+直接让用户**双击** `D:\workSpace\new-java\java-BKM\pokemon-vue\一键启动.cmd`（桌面旧 bat 已删除）。
 它会自动：打开【后端窗口】(停止旧服务→编译→java -jar 8081) 和【前端窗口】(依赖存在则跳过安装→npm run dev 5173)，并自动打开浏览器。
 
 **用户反馈"卡在 cmd 页面"的真相**：服务窗口本来就会一直显示日志停在那里（java/npm 是前台常驻命令），这是正常的，不是卡住！只要窗口里出现 `Started SpringBootTestApplication`(后端) 和 `Network: http://192.168.68.38:5173/`(前端) 就是成功了，直接看浏览器即可。脚本已优化：依赖存在时跳过 npm install(不再等4分钟)、自动开浏览器、无多余 pause 嵌套。若浏览器没自动开，手动访问 http://192.168.68.38:5173（当前前后端已绑定本机 IP 192.168.68.38，绑定后不再显示 `Local:` 且 localhost 不可用）。
@@ -48,11 +94,11 @@
 
 ```bash
 # 后端（用 run_in_background 方式，显式端口）
-cd "C:/Users/Administrator/Desktop/springBootTest"
+cd "D:/workSpace/new-java/java-BKM/springBootTest"
 SERVER_PORT= java -jar target/springBootTest-0.0.1-SNAPSHOT.jar --server.port=8081
 
 # 前端
-cd "C:/Users/Administrator/Desktop/pokemon-vue"
+cd "D:/workSpace/new-java/java-BKM/pokemon-vue"
 npm install
 npm run dev
 ```

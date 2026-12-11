@@ -108,6 +108,7 @@
             <button class="fav-btn" @click="toggleFavorite(cur.number)">
               {{ game.favorites.includes(String(cur.number)) ? '⭐ 已收藏' : '☆ 加入收藏' }}
             </button>
+            <button class="battle3d-btn" @click="battle3D(cur)">⚔️ 3D 对战这只</button>
           </div>
         </div>
 
@@ -170,7 +171,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import NavBar from '../components/NavBar.vue'
 import PokeImg from '../components/PokeImg.vue'
 import { ALL_DEX } from '../data/dex'
@@ -238,6 +239,11 @@ function goPage() {
 }
 
 const cur = ref(null)
+const router = useRouter()
+/** 从图鉴详情跳到 3D 对战：当前宝可梦作为我方 */
+function battle3D(p) {
+  router.push({ path: '/battle3d', query: { ally: String(Number(p.number) || 0) } })
+}
 const statList = computed(() => {
   const s = (cur.value && cur.value.stats) || {}
   return [
@@ -332,6 +338,8 @@ onMounted(async () => {
 .d-head h2 { font-size: 26px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .d-head h2 small { font-size: 13px; color: #aaa; font-weight: 400; }
 .fav-btn { margin-top: 10px; font-size: 12px; font-weight: 800; padding: 5px 14px; border-radius: 16px; background: var(--poke-orange-soft); color: #8a5a1a; border: 2px solid #ffd9b0; }
+.battle3d-btn { margin-top: 10px; margin-left: 8px; font-size: 12px; font-weight: 800; padding: 5px 14px; border-radius: 16px; background: linear-gradient(135deg,#3B4CCA,#6a7ff0); color: #fff; border: 2px solid #2a3aa8; cursor: pointer; }
+.battle3d-btn:hover { filter: brightness(1.1); }
 .d-desc { font-size: 14px; line-height: 1.9; color: var(--ink); margin: 16px 0; background: #f8f9fc; border-left: 5px solid var(--poke-orange); border-radius: 10px; padding: 12px 14px; }
 .d-block { margin-top: 16px; }
 .d-block h4 { font-size: 15px; color: var(--poke-blue); margin-bottom: 10px; }

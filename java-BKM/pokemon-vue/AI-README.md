@@ -32,14 +32,14 @@ pokemon-vue/                       # 前端 Vue3 + Vite（端口 5173，/api 代
 ├── _vite.log                     # 前端运行日志（脚本写入）
 └── AI-README.md                  # 本文件
 
-C:\Users\Administrator\Desktop\springBootTest\   # 后端（可选，桌面同级目录）
-└── _run.log                      # 后端运行日志（脚本写入）
+D:\workSpace\new-java\java-BKM\springBootTest\   # 后端（可选，与前端同级；2026-12-11 已从桌面迁移到此）
+└── log\_run.log                  # 后端运行日志（脚本写入）
 ```
 
 ## 环境事实（已验证 2026-11-19）
 
 - MySQL 8.0：客户端 `C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe`，root/123456；养成库 `pokemon_game`（用 sql/pokemon_game.sql 建库）
-- Java 17.0.12 在 PATH；Maven **不在 PATH**，在 `C:\Users\Administrator\.m2\wrapper\dists\apache-maven-3.9.9\3477a4f1\bin\mvn.cmd`（脚本自动递归探测）
+- Java 21.0.10 在 PATH（2026-12-11 更新，旧 17.0.12 已无；pom 目标 17 向下兼容）；Maven **不在 PATH**，在 `C:\Users\Administrator\.m2\wrapper\dists\apache-maven-3.9.16-bin\5grr65jo27hi51sujmtcldfovl\apache-maven-3.9.16\bin\mvn.cmd`（旧 3.9.9 路径已不存在；脚本自动递归探测 `.m2\wrapper\dists`，无需手改）
 - Node：系统可能在 PATH；WorkBuddy 托管 v22 在 `~/.workbuddy/binaries/node/...`；脚本按「PATH→托管→DevEco→常规目录」顺序探测
 - 前端端口 5173，后端端口 8081
 - 当前配置：无 `.env`；前后端已显式绑定本机局域网 IP `192.168.68.38`（`vite.config.js` 的 `host` + `package.json` 的 dev 脚本已去掉 `--host`；后端 `application.properties` 的 `server.address`）；访问地址 `http://192.168.68.38:5173` / `http://192.168.68.38:8081`。绑定后 localhost 不可用；数据库连接仍走 localhost（MySQL root 仅授权 localhost，勿改成 IP）。
@@ -160,6 +160,7 @@ curl -s --noproxy '*' -X POST http://192.168.68.38:8081/api/user/login -H "Conte
 - `gameData.js` 的 `ITEMS` 新增恢复类（高级伤药/活力碎片/万灵药/PP补剂）、战斗强化类、普通进化石（草/冰/暗）、珍贵道具（心之鳞片/王者之证/安抚之铃等）
 - `ITEM_KIND_MAX` 由 30 调到 60 以容纳新增道具
 
-### 快捷启动
-- 桌面入口：`C://Users//Administrator//Desktop//一键启动宝可梦项目.bat`（CRLF + GBK + 反斜杠路径），转发到项目内 `一键启动.cmd`
+### 快捷启动（2026-12-11 更新）
+- 桌面旧 bat 已删除；直接双击项目内 `D:\workSpace\new-java\java-BKM\pokemon-vue\一键启动.cmd`（CRLF + GBK + 相对路径 `%~dp0`，勿转 UTF-8）
 - `一键启动.cmd` / `启动-前端.cmd` / `启动-后端.cmd` / `停止项目.cmd` / `springBootTest\初始化数据库.bat` 均正常，IP 为 `192.168.68.38`
+- **数据库导入坑**：MySQL 8.0 下必须加 `--default-character-set=utf8mb4`（否则中文默认值报 ERROR 1067）；`t_pokemon_data.sql` 无 USE 语句，需显式指定库 `pokemon_game`（导入 1025 只图鉴）

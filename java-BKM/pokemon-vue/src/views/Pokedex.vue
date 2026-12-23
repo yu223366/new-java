@@ -240,9 +240,20 @@ function goPage() {
 
 const cur = ref(null)
 const router = useRouter()
-/** 从图鉴详情跳到 3D 对战：当前宝可梦作为我方 */
+/** 从图鉴详情跳到 3D 对战：当前宝可梦作为我方，随机挑一只不同编号作为对手 */
 function battle3D(p) {
-  router.push({ path: '/battle3d', query: { ally: String(Number(p.number) || 0) } })
+  const playerId = String(p.number || p.id || '')
+  const pool = dexData.value.filter(x => String(x.number) !== playerId)
+  const foe = pool.length ? pool[Math.floor(Math.random() * pool.length)] : p
+  // 统一从 /battle 进入：带 playerId/enemyId 时由路由守卫分流到 3D 对战模块
+  router.push({
+    path: '/battle',
+    query: {
+      playerId,
+      enemyId: String(foe.number || foe.id || ''),
+      ally: playerId
+    }
+  })
 }
 const statList = computed(() => {
   const s = (cur.value && cur.value.stats) || {}

@@ -55,13 +55,21 @@ const routes = [
     path: '/battle',
     name: 'Battle',
     component: () => import('../views/Battle.vue'),
+    // 从图鉴页携带 playerId / enemyId 进入 /battle 时，分流到 3D 对战模块；
+    // 无参数访问 /battle 仍进入原有玩家对战中心，保持既有业务不变。
+    beforeEnter(to) {
+      if (to.query.playerId || to.query.enemyId) {
+        return { path: '/battle3d', query: to.query }
+      }
+      return true
+    },
     meta: { title: '玩家对战中心', requiresAuth: true }
   },
   {
     path: '/battle3d',
     name: 'Battle3D',
-    component: () => import('../views/Battle3D.vue'),
-    meta: { title: '3D 对战舞台（实验）', requiresAuth: true }
+    component: () => import('../battle/BattlePage.vue'),
+    meta: { title: '3D 宝可梦对战', requiresAuth: true }
   },
   {
     path: '/market',
